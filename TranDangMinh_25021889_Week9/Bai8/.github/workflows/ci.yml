@@ -1,0 +1,33 @@
+name: Java CI - Package JAR (Bai8)
+
+on:
+  push:
+    branches: [ "**" ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Build and package
+        run: mvn clean package --batch-mode
+
+      - name: Verify JAR is executable
+        run: java -jar target/shipping-calculator.jar
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: shipping-calculator-jar
+          path: target/shipping-calculator.jar
+          retention-days: 7

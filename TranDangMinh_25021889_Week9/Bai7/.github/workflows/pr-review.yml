@@ -1,0 +1,62 @@
+name: PR Automated Review (Bai7)
+
+# Trigger khi có PR vào main
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+  pull-requests: write   # cần để bot comment vào PR
+  checks: write
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Run tests
+        run: mvn clean test --batch-mode
+
+  checkstyle-review:
+    runs-on: ubuntu-latest
+    # Chỉ chạy khi là PR event
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+
+      # Action này tự động comment inline vào các dòng vi phạm Checkstyle
+      - name: Checkstyle Inline Review
+        uses: dbelyaev/action-checkstyle@v1.11.1
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          reporter: github-pr-review   # comment trực tiếp vào PR
+          checkstyle_config: google_checks.xml
+          level: warning               # tạo review comment (không fail build)
+          filter_mode: diff_context    # chỉ comment vào lines đã thay đổi
+
+  # Job này fail nếu có Checkstyle error → block merge
+  checkstyle-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Checkstyle gate (fails on violation)
+        run: mvn checkstyle:check --batch-mode

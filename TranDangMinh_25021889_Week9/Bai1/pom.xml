@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.lab</groupId>
+    <artifactId>math-utils</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <packaging>jar</packaging>
+
+    <properties>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <\!-- Phiên bản tập trung -->
+        <logback.version>1.4.11</logback.version>
+        <hibernate.version>6.2.0.Final</hibernate.version>
+        <junit.version>5.9.2</junit.version>
+    </properties>
+
+    <dependencies>
+
+        <\!-- ===== LOGGING: Logback Classic 1.4.11 ===== -->
+        <\!-- Thay thế System.out.println bằng structured logging -->
+        <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-classic</artifactId>
+            <version>${logback.version}</version>
+        </dependency>
+
+        <\!-- ===== ORM: Hibernate Core 6.2.0.Final ===== -->
+        <dependency>
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-core</artifactId>
+            <version>${hibernate.version}</version>
+        </dependency>
+
+        <\!--
+            XỬ LÝ XUNG ĐỘT 1: Hibernate 6.2 kéo theo jakarta.persistence-api 3.1.0
+            nhưng cũng có thể kéo jboss-logging. Ta pin phiên bản để tránh xung đột.
+        -->
+        <dependency>
+            <groupId>org.jboss.logging</groupId>
+            <artifactId>jboss-logging</artifactId>
+            <version>3.5.3.Final</version>
+        </dependency>
+
+        <\!--
+            XỬ LÝ XUNG ĐỘT 2: Hibernate kéo byte-buddy và antlr4-runtime.
+            Logback 1.4.11 yêu cầu slf4j-api 2.x. Ta đảm bảo không có slf4j 1.x lẫn vào.
+            => Dùng dependencyManagement để pin slf4j-api sang 2.0.9
+        -->
+
+        <\!-- ===== TESTING: JUnit Jupiter 5.9.2 (duy nhất) ===== -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <\!--
+        XỬ LÝ XUNG ĐỘT 3: Pin slf4j-api sang 2.0.9 để tương thích với Logback 1.4.11.
+        Hibernate và các thư viện khác có thể kéo slf4j 1.x vào qua transitive deps.
+        dependencyManagement đảm bảo toàn bộ project dùng cùng 1 phiên bản.
+    -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.slf4j</groupId>
+                <artifactId>slf4j-api</artifactId>
+                <version>2.0.9</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <plugins>
+            <\!-- Surefire 3.x để chạy JUnit 5 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.1.2</version>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
